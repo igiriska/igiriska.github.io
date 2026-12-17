@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Vasija — prototype</title>
+<meta name="claude:search" content="Mi Vasija is a clickable prototype of a savings app for a digital wallet in Peru. A rule-based assistant suggests a weekly amount to save, a ceramic jar fills as you save, and you can try competing with streaks or saving together with a partner. English and Spanish. Similar to a savings-goal or habit app demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6ecea;--paper:#fff;--ink:#1d2a31;--mute:#5d6b72;--line:#dbe3e1;--teal:#0e7c7b;--teal-d:#0a5857;--tint:#d9eeec;--gold:#e8a317;--gold-t:#fbf0d4;--rose:#b3204f;--rose-t:#f9e3ea;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{font-family:Onest,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:flex;gap:40px;justify-content:center;align-items:center;padding:24px;line-height:1.45}
+.lab{width:280px;font-size:13px}
+.lab h2{font:600 15px Unbounded,sans-serif;margin-bottom:6px}
+.lab p{color:var(--mute);margin-bottom:14px}
+.seg{display:grid;gap:6px;margin-bottom:16px}
+.seg button{text-align:left;padding:10px 12px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;font:inherit;cursor:pointer;color:var(--ink)}
+.seg button b{display:block;font-weight:600}.seg button span{color:var(--mute);font-size:12px}
+.seg button[aria-pressed=true]{border-color:var(--teal);background:var(--tint)}
+.log{max-height:150px;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--mute)}
+.log div{padding:2px 0}.log b{color:var(--teal-d);font-weight:600}
+.phone{width:380px;height:min(800px,calc(100dvh - 32px));background:var(--paper);border-radius:34px;position:relative;overflow:hidden;box-shadow:0 0 0 9px #1d2a31,0 30px 60px -20px rgba(29,42,49,.45);flex:none}
+.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0;font:600 14px Unbounded,sans-serif;color:var(--teal-d)}
+.top small{font:500 11px Onest;color:var(--mute)}
+.screen{position:absolute;inset:calc(52px + env(safe-area-inset-top,0px)) 0 0;padding:6px 20px 24px;overflow-y:auto;display:none;background:var(--paper)}
+.screen.on{display:block}
+h1{font:600 21px/1.2 Unbounded,sans-serif;margin:10px 0 8px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:15px;margin-bottom:6px}
+.sub{color:var(--mute);font-size:14px}.es{color:var(--mute);font-size:12px;font-style:italic;margin-top:2px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.card.tint{background:var(--tint);border-color:transparent}.card.gold{background:var(--gold-t);border-color:transparent}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;border:0;font:600 15px Onest;margin:8px 0;cursor:pointer;background:var(--teal);color:#fff;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.98)}.btn:hover{background:var(--teal-d)}
+.btn.ghost{background:transparent;color:var(--teal-d);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.ghost:hover{background:var(--tint)}
+.btn.danger{background:var(--rose-t);color:var(--rose)}.btn.danger:hover{background:#f3ccd9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],input[type=number]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label.f{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .6s}
+.amount{font:600 28px Unbounded,sans-serif;letter-spacing:-.02em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:5px 10px;border-radius:99px;background:var(--gold-t);font-size:12px;font-weight:500}
+.jarwrap{text-align:center;margin:4px 0 0}
+.jar{width:170px;transition:transform .4s}
+.jar .liq{transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+.jar .crack{opacity:0}
+.broken .jar{transform:rotate(-7deg) translateY(6px);animation:shake .5s}
+.broken .jar .crack{opacity:1}
+@keyframes shake{25%{transform:rotate(5deg)}50%{transform:rotate(-9deg)}75%{transform:rotate(3deg)}}
+.streak{font-size:13px;color:var(--mute);margin-top:-4px}.streak b{color:var(--ink);font-weight:600}
+.msg{display:flex;gap:10px;margin:12px 0}
+.ava{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);display:grid;place-items:center;color:#fff}
+.bub{background:var(--tint);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:14.5px}
+.why{margin-top:8px;font-size:13px}.why summary{cursor:pointer;color:var(--teal-d);font-weight:600}.why p{margin-top:6px;color:var(--mute)}
+.who{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.who:first-of-type{border:0}
+.who i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 12px Onest;font-style:normal;background:var(--gold-t)}
+.who em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
+.likert{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 14px}
+.likert button{padding:8px 0;border:1.5px solid var(--line);background:#fff;border-radius:8px;font:500 13px Onest;cursor:pointer}
+.likert button.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.q{font-size:14px}.ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}
+.toast{position:absolute;left:16px;right:16px;bottom:18px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+.nav{position:sticky;bottom:-24px;background:linear-gradient(transparent,#fff 30%);padding-top:14px}
+@media(max-width:820px){body{flex-direction:column-reverse;padding:0;gap:0;align-items:stretch}.lab{width:auto;padding:16px}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{display:flex;background:var(--bg);border-radius:99px;padding:3px}
+.lang button{border:0;background:transparent;padding:4px 12px;border-radius:99px;font:600 12px Onest;color:var(--mute);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--teal);color:#fff}
+.hide{display:none!important}
+.pairs{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.pairs i{display:block;height:100%;transition:width .6s}
+</style>
+</head>
+<body>
+<aside class="lab" aria-label="Researcher panel">
+  <h2 data-t="labH"></h2><p data-t="labP"></p>
+  <div class="seg" id="seg">
+    <button data-v="A"><b data-t="vA"></b><span data-t="vAd"></span></button>
+    <button data-v="B1"><b data-t="vB1"></b><span data-t="vB1d"></span></button>
+    <button data-v="B2"><b data-t="vB2"></b><span data-t="vB2d"></span></button>
+    <button data-v="C"><b data-t="vC"></b><span data-t="vCd"></span></button>
+  </div>
+  <div class="log" id="logbox" aria-live="polite"></div>
+</aside>
+
+<main class="phone" id="phone">
+  <div class="top"><span>Mi Vasija</span>
+    <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="es" aria-pressed="false">ES</button></div></div>
+
+  <section class="screen on" id="s0">
+    <h1 data-t="h0"></h1><p class="sub" data-t="p0"></p>
+    <div class="card">
+      <label class="f" for="gname" data-t="goalQ"></label><input type="text" id="gname" data-ph="ph">
+      <div class="row"><div><label class="f" for="gamt" data-t="amt"></label><input type="number" id="gamt" value="300" min="20"></div>
+      <div><label class="f" for="gwk" data-t="wks"></label><input type="number" id="gwk" value="12" min="2"></div></div>
+    </div>
+    <label class="sub" style="display:flex;gap:10px;font-size:12.5px;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span data-t="consent"></span></label>
+    <button class="btn" id="startBtn" disabled onclick="startGoal()" data-t="start"></button>
+  </section>
+
+  <section class="screen" id="s1">
+    <div id="bBlock">
+      <div class="jarwrap" id="jarwrap">
+        <svg class="jar" viewBox="0 0 160 180" role="img" aria-label="Savings jar">
+          <defs><clipPath id="jc"><path id="jp" d="M58 14h44v14c30 10 46 34 46 66 0 38-28 66-68 66S12 132 12 94c0-32 16-56 46-66z"/></clipPath>
+          <pattern id="greca" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M0 11H5V3H12V11H18" fill="none" stroke="#e8a317" stroke-width="2.4"/></pattern></defs>
+          <use href="#jp" fill="#f4f8f7"/>
+          <g clip-path="url(#jc)"><g class="liq" id="liq" style="transform:translateY(150px)"><rect x="0" y="14" width="160" height="180" fill="#0e7c7b"/><path d="M0 14q20-8 40 0t40 0 40 0 40 0v-9H0z" fill="#0e7c7b"/></g>
+          <rect x="0" y="68" width="160" height="16" fill="url(#greca)" opacity=".9"/></g>
+          <use href="#jp" fill="none" stroke="#1d2a31" stroke-width="3" stroke-linejoin="round"/>
+          <path class="crack" d="M80 28l-9 24 12 14-14 20 10 18-8 26 6 24" fill="none" stroke="#b3204f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="streak" style="text-align:center"><span id="streakLbl"></span>: <b id="streak">0</b></p>
+    </div>
+    <div class="card" id="goalCard"><h3 id="goalTitle"></h3><div class="bar"><i id="goalBar"></i></div><p class="sub" id="goalInfo" style="margin-top:6px;font-size:13px"></p>
+      <div id="pairBox" class="hide" style="margin-top:10px"><div class="pairs"><i id="pMe" style="background:var(--teal)"></i><i id="pAna" style="background:var(--gold)"></i></div>
+      <p class="sub" style="font-size:12.5px;margin-top:6px"><span data-t="you"></span> S/ <b id="meAmt">0</b> · Ana S/ <b id="anaAmt">0</b></p></div></div>
+    <div class="row"><div class="card" style="margin:0"><p class="sub" style="font-size:12px" data-t="inW"></p><p class="amount">S/ <span id="balance">0</span></p></div>
+    <div class="card" style="margin:0"><p class="sub" style="font-size:12px" data-t="savedL"></p><p class="amount">S/ <span id="saved">0</span></p></div></div>
+    <button class="btn" style="margin-top:16px" onclick="incomeIn()" data-t="income"></button>
+    <button class="btn ghost" onclick="go('s3')" data-t="wd"></button>
+    <div id="bOnly">
+      <div class="row"><button class="btn ghost" id="duelBtn" onclick="go('s4')" data-t="duel"></button><button class="btn ghost" id="rewBtn" onclick="go('s5')" data-t="rew"></button><button class="btn ghost hide" id="tgBtn" onclick="go('s8')" data-t="tog"></button></div>
+      <div class="card" id="circle"><h3 data-t="circle"></h3><div class="who"><i>C</i>Carlos<em><span data-t="streakW"></span> 6</em></div><div class="who"><i>M</i>María<em><span data-t="streakW"></span> 2</em></div><div class="who"><i>Y</i><span data-t="you"></span><em><span data-t="streakW"></span> <span class="my">0</span></em></div></div>
+    </div>
+    <button class="btn ghost" onclick="log('session_end','all');go('s7')" data-t="fin"></button>
+  </section>
+
+  <section class="screen" id="s2">
+    <h1 data-t="inc"></h1>
+    <div class="msg"><div class="ava">✦</div><div class="bub"><span data-t="incB"></span> <span id="cNote" class="hide" data-t="cNote"></span>
+      <details class="why" id="why"><summary data-t="why"></summary><p data-t="whyP"></p></details></div></div>
+    <button class="btn" onclick="acceptSafe()" data-t="save25"></button>
+    <button class="btn ghost" onclick="$('otherBox').classList.toggle('hide')" data-t="other"></button>
+    <div id="otherBox" class="hide"><label class="f" for="otherAmt" data-t="prompt"></label><input type="number" id="otherAmt" value="15" min="1"><button class="btn" onclick="acceptOther()" data-t="save"></button></div>
+    <button class="btn ghost" onclick="log('decline_safe_amount','H1');go('s1')" data-t="notNow"></button>
+  </section>
+
+  <section class="screen" id="s3">
+    <h1 data-t="wdH"></h1>
+    <div class="msg"><div class="ava">✦</div><div class="bub"><span data-t="wdB"></span> <span id="brk"></span>
+      <details class="why"><summary data-t="wdWhy"></summary><p data-t="wdWhyP"></p></details></div></div>
+    <button class="btn" onclick="wPlanned()" id="planBtn"></button>
+    <button class="btn ghost" onclick="wWait()" data-t="wait"></button>
+    <button class="btn ghost hide" id="askBtn" onclick="askAna()" data-t="askAna"></button>
+    <button class="btn ghost" id="freezeBtn" onclick="useFreeze()" data-t="fz"></button>
+    <button class="btn danger" onclick="wImpulse()" data-t="now"></button>
+    <button class="btn ghost" onclick="go('s1')" data-t="back"></button>
+  </section>
+
+  <section class="screen" id="s4">
+    <h1 data-t="duelH"></h1>
+    <div class="card"><h3 data-t="duelG"></h3><p class="sub" style="font-size:13px" data-t="duelS"></p>
+      <p style="font-size:13px;margin-top:10px"><span data-t="you"></span> · S/ <span id="duelMe">0</span></p><div class="bar"><i id="duelBar"></i></div>
+      <p style="font-size:13px;margin-top:10px">Carlos · S/ 30</p><div class="bar"><i style="width:30%;background:var(--gold)"></i></div></div>
+    <button class="btn" onclick="log('duel_create','H3');toast(T().duelSent)" data-t="challenge"></button>
+    <button class="btn ghost" onclick="go('s1')" data-t="back"></button>
+  </section>
+
+  <section class="screen" id="s5">
+    <h1 data-t="rew"></h1>
+    <div class="card gold"><h3 data-t="cbH"></h3><p class="sub" data-t="cbP"></p></div>
+    <div class="card"><h3 data-t="cpH"></h3><div class="chips"><span class="chip">−10% Tambo</span><span class="chip" data-t="cp2"></span></div></div>
+    <div class="card tint" id="fzCard"><h3 data-t="fzH"></h3><p class="sub"><span data-t="fzP"></span> <b id="fz">1</b>/1.</p></div>
+    <button class="btn ghost" onclick="go('s1')" data-t="back"></button>
+  </section>
+
+  <section class="screen" id="s8">
+    <h1 data-t="tgH"></h1><p class="sub" data-t="tgP"></p>
+    <div class="card tint"><h3 data-t="tgG"></h3><div class="bar" style="margin-top:8px"><i id="tgBar"></i></div><p class="sub" id="tgInfo" style="font-size:13px;margin-top:6px"></p></div>
+    <div class="card"><h3 data-t="tgWho"></h3>
+      <div class="who"><i>Y</i><span data-t="you"></span><em>S/ <span id="tm">0</span></em></div>
+      <div class="who"><i>A</i>Ana <span class="sub" style="font-size:12px" data-t="partner"></span><em>S/ <span id="ta">0</span></em></div>
+      <div class="who"><i>M</i>Mamá <span class="sub" style="font-size:12px" data-t="invited"></span><em>—</em></div></div>
+    <div class="card gold"><h3 data-t="tgBonusH"></h3><p class="sub" data-t="tgBonus"></p></div>
+    <button class="btn" onclick="anaAdds()" data-t="anaAdd"></button>
+    <button class="btn ghost" onclick="log('thanks_sent','H3');toast(T().thanks)" data-t="thank"></button>
+    <button class="btn ghost" onclick="log('invite_family','H3');toast(T().inv)" data-t="invite"></button>
+    <button class="btn ghost" onclick="go('s1')" data-t="back"></button>
+  </section>
+
+  <section class="screen" id="s7">
+    <h1 data-t="svH"></h1><p class="sub" data-t="svP"></p>
+    <div id="survey" style="margin-top:12px"></div>
+    <div class="nav"><button class="btn" id="svBtn" disabled onclick="log('survey_done','all');go('s6')" data-t="svSend"></button></div>
+  </section>
+
+  <section class="screen" id="s6">
+    <h1 data-t="thx"></h1><p class="sub" data-t="thxP"></p>
+    <button class="btn hide" onclick="exportCSV()" data-t="csv"></button>
+    <button class="btn ghost" onclick="location.reload()" data-t="again"></button>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<script>
+const D={
+en:{labH:'Researcher panel',labP:'Switch the variant between sessions. Every participant action is logged. The assistant is rule-based (fixed rules, no AI model).',
+vA:'A · control',vAd:'Assistant and goal, no game',vB1:'B1 · compete + freeze',vB1d:'Jar, circle, duels, freeze',vB2:'B2 · compete, no freeze',vB2d:'Strict mode, the jar breaks at once',vC:'C · save together',vCd:'Shared jar with a partner or family, no ranking',
+h0:'An assistant that does the math with you',p0:'It tells you how much you can set aside from each payment and when it is better not to touch your savings. No jargon.',
+goalQ:'What are you saving for?',ph:'e.g. a cart for my stall',amt:'Amount, S/',wks:'Weeks',consent:'I agree to take part in this study. Data are anonymous, amounts are fictional, and this is not financial advice. The assistant in this prototype follows fixed rules, not a trained AI model.',start:'Start',save:'Save',
+streakA:'Weeks in a row without a slip',streakC:'Weeks saved together',streakW:'streak',goalDef:'My goal',goalDefC:'Our goal',inW:'In wallet',savedL:'Saved',you:'You',
+income:'Receive S/ 120 (demo)',wd:'Withdraw S/ 40',duel:'Duel',rew:'Rewards',tog:'Together',circle:'My circle',fin:'End session',
+inc:'S/ 120 just arrived',incB:'You can comfortably set aside <b>S/ {safe}</b> this week. You keep S/ {keep} for expenses until your next income, about 7 days.',cNote:'Ana will see this contribution.',
+why:'Why exactly {safe}?',whyP:'Here is the math. Income S/ {inc} − regular weekly costs S/ {cost} (food, transport, phone top-up) − a safety reserve of 20% of income, S/ {res} = S/ {free} free. I round down to a clean S/ {safe}. This is a fixed rule, not a trained AI model.',
+save25:'Save S/ {safe}',other:'Another amount',notNow:'Not now',
+wdH:'Withdraw S/ 40 right now?',wdB:'If this is planned, I will move the money carefully and your jar stays whole. If you withdraw at once,',
+brkA:'it is logged as an unplanned withdrawal.',brkB:'the jar breaks and your streak (<b class="my">0</b> wks) resets. Your savings stay yours.',brkC:'Ana is told. The jar stays whole.',
+wdWhy:'Why am I asking?',wdWhyP:'You set this goal yourself. A short pause before withdrawing helps tell a real need from an impulse.',
+planned:'It is planned, move it carefully',plannedC:'It is planned, tell Ana',wait:'Think about it for 3 days',askAna:'Ask Ana first',fz:'Withdraw now, use a freeze',now:'Withdraw now',back:'Back',
+duelH:'Savings duel',duelG:'S/ 100 in 2 weeks',duelS:'You and Carlos, 9 days left',challenge:'Challenge a friend',
+cbH:'Boosted cashback',cbP:'4 weeks in a row without a slip adds +1.7% to this month’s savings.',cpH:'Coupons',cp2:'S/ 5 phone top-up',fzH:'Freeze',fzP:'One per quarter. Use it on a withdrawal and your streak and jar stay safe. Left:',
+tgH:'Save together',tgP:'One jar for two, or for the whole family. Nobody wins, nobody loses: every contribution fills the same jar.',tgG:'Shared goal',tgWho:'Who is saving',partner:'partner',invited:'invited',
+tgBonusH:'Shared bonus',tgBonus:'When both of you save 4 weeks in a row, the jar earns +1.7% extra.',anaAdd:'Ana adds S/ 20 (demo)',thank:'Send a thank-you',invite:'Invite a family member',
+svH:'Short survey',svP:'Rate from 1 (strongly disagree) to 7 (strongly agree).',svSend:'Send',thx:'Thank you for taking part',thxP:'The session is over. The researcher can now export the log and answers.',csv:'Download CSV log',again:'Start over',
+t_saved:'S/ {safe} saved',t_savedB:'S/ {safe} saved. The jar is filling',t_savedC:'S/ {safe} saved. Ana can see it.',t_other:'S/ {n} saved',t_plan:'Done. Your savings are untouched.',t_planC:'Done. Ana was told.',t_wait:'Decision postponed 3 days',
+t_brkB:'The jar broke and the streak reset. Your savings are safe.',t_brkA:'Logged as unplanned',t_brkC:'Ana was notified. The jar stays whole.',t_fz:'Freeze used. Streak and jar are safe.',duelSent:'Challenge sent',anaMsg:'Ana added S/ 20',thanks:'Thank-you sent',inv:'Invitation sent',ask:'Request sent to Ana',noMoney:'Not enough in the wallet for S/ 40',bad:'Enter an amount up to what is in your wallet',
+prompt:'How much to save, S/?',info:'S/ {s} of S/ {g} · {p}%',tgI:'S/ {s} of S/ {g} · both of you, one jar',
+Q:[['The assistant helps me decide how much to save','Usefulness'],['It saves me time when planning money','Usefulness'],['The assistant is easy to use','Ease'],['I quickly understood how it works','Ease'],['People close to me would approve of me using it','Social'],['Some people I know already save with apps like this','Social'],['My phone and connection are enough to use it','Conditions'],['If I have a question, I can find help','Conditions'],['Using an app like this is pleasant','Enjoyment'],['Saving in this format is interesting','Enjoyment'],['I trust the assistant’s advice','Trust'],['The assistant acts in my interest','Trust'],['The assistant explains its calculations clearly','Explainability'],['I worry the assistant could get a calculation wrong','Risk'],['I worry about the protection of my data','Risk'],['I fear losing my savings after a slip','Fear of loss'],['I intend to use the assistant to save','Intention'],['I would recommend it to people I know','Intention']]},
+es:{labH:'Panel del investigador',labP:'Cambie la variante entre sesiones. Cada acción del participante queda registrada. El asistente usa reglas fijas (sin modelo de IA).',
+vA:'A · control',vAd:'Asistente y meta, sin juego',vB1:'B1 · competir + congelación',vB1d:'Vasija, círculo, duelos, congelación',vB2:'B2 · competir, sin congelación',vB2d:'Modo estricto, la vasija se rompe al instante',vC:'C · ahorrar juntos',vCd:'Vasija compartida con pareja o familia, sin ranking',
+h0:'Un asistente que hace las cuentas contigo',p0:'Te dice cuánto puedes guardar de cada ingreso y cuándo conviene no tocar tus ahorros. Sin palabras complicadas.',
+goalQ:'¿Para qué estás ahorrando?',ph:'Ej.: una carreta para mi negocio',amt:'Monto, S/',wks:'Semanas',consent:'Acepto participar en este estudio. Los datos son anónimos, los montos son ficticios y esto no es asesoría financiera. El asistente de este prototipo sigue reglas fijas, no un modelo de IA entrenado.',start:'Empezar',save:'Guardar',
+streakA:'Semanas seguidas sin romper',streakC:'Semanas ahorrando juntos',streakW:'racha',goalDef:'Mi meta',goalDefC:'Nuestra meta',inW:'En la billetera',savedL:'Ahorrado',you:'Tú',
+income:'Recibir S/ 120 (demo)',wd:'Retirar S/ 40',duel:'Duelo',rew:'Premios',tog:'Juntos',circle:'Mi círculo',fin:'Terminar sesión',
+inc:'Acaban de llegar S/ 120',incB:'Esta semana puedes guardar <b>S/ {safe}</b> sin riesgo. Te quedan S/ {keep} para gastos hasta tu próximo ingreso, unos 7 días.',cNote:'Ana verá este aporte.',
+why:'¿Por qué {safe}?',whyP:'Las cuentas: ingreso S/ {inc} − gastos fijos de la semana S/ {cost} (comida, transporte y recarga) − reserva de seguridad del 20% del ingreso, S/ {res} = S/ {free} libres. Redondeo hacia abajo a S/ {safe}. Es una regla fija, no un modelo de IA entrenado.',
+save25:'Guardar S/ {safe}',other:'Otra cantidad',notNow:'Ahora no',
+wdH:'¿Seguro que quieres retirar S/ 40 ahora?',wdB:'Si es un gasto planificado, moveré el dinero con cuidado y tu vasija sigue entera. Si retiras de golpe,',
+brkA:'se registra como retiro fuera de plan.',brkB:'la vasija se rompe y tu racha (<b class="my">0</b> sem.) vuelve a cero. Tus ahorros siguen siendo tuyos.',brkC:'Ana recibe un aviso. La vasija sigue entera.',
+wdWhy:'¿Por qué te lo pregunto?',wdWhyP:'Tú pusiste esta meta. Una pausa corta antes de retirar ayuda a distinguir una necesidad real de un impulso.',
+planned:'Es planificado, transferir con cuidado',plannedC:'Es planificado, avisar a Ana',wait:'Esperar 3 días',askAna:'Consultar primero con Ana',fz:'Retirar usando congelación',now:'Retirar de golpe',back:'Volver',
+duelH:'Duelo de ahorro',duelG:'S/ 100 en 2 semanas',duelS:'Tú y Carlos, quedan 9 días',challenge:'Retar a un amigo',
+cbH:'Cashback mayor',cbP:'4 semanas seguidas sin romper suman +1,7% a tus ahorros del mes.',cpH:'Cupones',cp2:'S/ 5 de recarga',fzH:'Congelación',fzP:'Una por trimestre. Úsala en un retiro y tu racha y tu vasija no se rompen. Quedan:',
+tgH:'Ahorrar juntos',tgP:'Una vasija para dos, o para toda la familia. Nadie gana ni pierde: cada aporte llena la misma vasija.',tgG:'Meta compartida',tgWho:'Quiénes ahorran',partner:'pareja',invited:'invitada',
+tgBonusH:'Bono compartido',tgBonus:'Si ambos ahorran 4 semanas seguidas, la vasija gana +1,7% extra.',anaAdd:'Ana aporta S/ 20 (demo)',thank:'Enviar un agradecimiento',invite:'Invitar a un familiar',
+svH:'Encuesta corta',svP:'Califica de 1 (totalmente en desacuerdo) a 7 (totalmente de acuerdo).',svSend:'Enviar',thx:'Gracias por participar',thxP:'La sesión terminó. El investigador ya puede exportar el registro y las respuestas.',csv:'Descargar registro CSV',again:'Empezar de nuevo',
+t_saved:'Guardaste S/ {safe}',t_savedB:'Guardaste S/ {safe}. La vasija se llena',t_savedC:'Guardaste S/ {safe}. Ana lo puede ver.',t_other:'Guardaste S/ {n}',t_plan:'Listo. Tus ahorros siguen intactos.',t_planC:'Listo. Ana fue avisada.',t_wait:'Decisión aplazada 3 días',
+t_brkB:'La vasija se rompió y la racha volvió a cero. Tus ahorros están a salvo.',t_brkA:'Registrado como retiro fuera de plan',t_brkC:'Ana fue avisada. La vasija sigue entera.',t_fz:'Congelación usada. La racha y la vasija están a salvo.',duelSent:'Reto enviado',anaMsg:'Ana aportó S/ 20',thanks:'Agradecimiento enviado',inv:'Invitación enviada',ask:'Consulta enviada a Ana',noMoney:'No hay suficiente en la billetera para S/ 40',bad:'Ingresa un monto de hasta lo que hay en tu billetera',
+prompt:'¿Cuánto guardar, S/?',info:'S/ {s} de S/ {g} · {p}%',tgI:'S/ {s} de S/ {g} · los dos, una sola vasija',
+Q:[['El asistente me ayuda a decidir cuánto ahorrar','Utilidad'],['Me ahorra tiempo al planificar mi dinero','Utilidad'],['El asistente es fácil de usar','Facilidad'],['Entendí rápido cómo funciona','Facilidad'],['Mis allegados aprobarían que lo use','Social'],['Conozco gente que ya ahorra con apps así','Social'],['Mi celular y mi conexión bastan para usarlo','Condiciones'],['Si tengo una duda, puedo encontrar ayuda','Condiciones'],['Usar una app así es agradable','Disfrute'],['Ahorrar de esta forma es interesante','Disfrute'],['Confío en los consejos del asistente','Confianza'],['El asistente actúa en mi interés','Confianza'],['El asistente explica con claridad sus cálculos','Explicabilidad'],['Me preocupa que el asistente se equivoque en un cálculo','Riesgo'],['Me preocupa la protección de mis datos','Riesgo'],['Temo perder mis ahorros tras un tropiezo','Miedo a perder'],['Pienso usar el asistente para ahorrar','Intención'],['Lo recomendaría a mis conocidos','Intención']]}};
+const WD=40,INC=120,COST=70,RES=Math.round(INC*.2);
+const CALC={inc:INC,cost:COST,res:RES,free:INC-COST-RES,safe:Math.floor((INC-COST-RES)/5)*5,keep:INC-Math.floor((INC-COST-RES)/5)*5};
+const S={v:'B1',lang:'en',goal:{name:'',amount:300,weeks:12},saved:0,bal:0,streak:0,fz:1,partner:0,survey:{}};
+const L=[],t0=Date.now(),$=i=>document.getElementById(i),T=()=>D[S.lang];
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+function log(e,h){const r={ts:new Date().toISOString(),t:Math.round((Date.now()-t0)/1000),variant:S.v,lang:S.lang,event:e,hyp:h};L.push(r);
+  const b=$('logbox');b.insertAdjacentHTML('afterbegin',`<div>${r.t} s · <b>${e}</b> ${h}</div>`)}
+function toast(m){const e=$('toast');e.textContent=fmt(m,CALC);e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2300)}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$(id).scrollTop=0}
+const isB=()=>S.v=='B1'||S.v=='B2',isC=()=>S.v=='C';
+function setLang(l){S.lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));
+  document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=fmt(T()[e.dataset.t],CALC));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T()[e.dataset.ph]);
+  $('survey').innerHTML=T().Q.map((q,i)=>`<div class="q">${i+1}. ${q[0]}</div><div class="likert">${[1,2,3,4,5,6,7].map(n=>`<button aria-label="${n}" class="${S.survey[i]==n?'sel':''}" onclick="rate(${i},${n},this)">${n}</button>`).join('')}</div>`).join('');
+  setV(S.v,true)}
+function setV(v,quiet){S.v=v;const t=T();
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+  $('bBlock').classList.toggle('hide',v=='A');$('bOnly').classList.toggle('hide',v=='A');
+  $('duelBtn').classList.toggle('hide',!isB());$('rewBtn').classList.toggle('hide',!isB());$('fzCard').classList.toggle('hide',v!='B1');if(!isB())$('bBlock').classList.remove('broken');
+  $('tgBtn').classList.toggle('hide',!isC());$('circle').classList.toggle('hide',!isB());
+  $('freezeBtn').classList.toggle('hide',v!='B1');$('askBtn').classList.toggle('hide',!isC());$('cNote').classList.toggle('hide',!isC());
+  $('pairBox').classList.toggle('hide',!isC());
+  $('streakLbl').textContent=isC()?t.streakC:t.streakA;
+  $('brk').innerHTML=v=='A'?t.brkA:isC()?t.brkC:t.brkB;
+  $('planBtn').textContent=isC()?t.plannedC:t.planned;
+  render();if(!quiet&&L.length)log('variant_switch','all')}
+function total(){return S.saved+(isC()?S.partner:0)}
+function render(){const t=T(),g=S.goal.amount,tot=total(),p=Math.min(100,Math.round(tot/g*100));
+  $('goalTitle').textContent=S.goal.name||(isC()?t.goalDefC:t.goalDef);$('goalBar').style.width=p+'%';
+  $('goalInfo').textContent=fmt(t.info,{s:tot,g,p});
+  $('balance').textContent=S.bal;$('saved').textContent=S.saved;$('streak').textContent=S.streak;$('fz').textContent=S.fz;
+  document.querySelectorAll('.my').forEach(e=>e.textContent=S.streak);
+  $('liq').style.transform=`translateY(${150*(1-p/100)}px)`;
+  $('pMe').style.width=Math.min(100,S.saved/g*100)+'%';$('pAna').style.width=Math.min(100-S.saved/g*100,S.partner/g*100)+'%';
+  $('meAmt').textContent=S.saved;$('anaAmt').textContent=S.partner;$('tm').textContent=S.saved;$('ta').textContent=S.partner;
+  $('tgBar').style.width=p+'%';$('tgInfo').textContent=fmt(t.tgI,{s:tot,g});
+  $('duelMe').textContent=S.saved;$('duelBar').style.width=Math.min(100,S.saved)+'%';$('freezeBtn').disabled=S.fz<1}
+function startGoal(){S.goal={name:$('gname').value.trim(),amount:+$('gamt').value||300,weeks:+$('gwk').value||12};log('onboarding_complete','all');render();go('s1')}
+function incomeIn(){S.bal+=INC;render();log('view_assistant_intercept','H1');go('s2')}
+function acceptSafe(){S.saved+=CALC.safe;S.bal-=CALC.safe;S.streak++;$('bBlock').classList.remove('broken');render();log('accept_safe_amount','H1');
+  toast(S.v=='A'?T().t_saved:isC()?T().t_savedC:T().t_savedB);go('s1')}
+function acceptOther(){const n=Math.floor(+$('otherAmt').value);$('otherBox').classList.add('hide');if(n>0&&n<=S.bal){S.saved+=n;S.bal-=n;S.streak++;$('bBlock').classList.remove('broken');render();log('accept_other_amount','H1');toast(fmt(T().t_other,{n}))}else if(n)toast(T().bad);go('s1')}
+function canWd(){if(S.bal<WD){toast(T().noMoney);go('s1');return false}return true}
+function wPlanned(){if(!canWd())return;S.bal-=WD;render();log('withdraw_planned','H1,H4');toast(isC()?T().t_planC:T().t_plan);go('s1')}
+function wWait(){log('wait_3_days','H1,H4');toast(T().t_wait);go('s1')}
+function askAna(){log('ask_partner','H3,H4');toast(T().ask);go('s1')}
+function wImpulse(){if(!canWd())return;S.bal-=WD;
+  if(isB()){S.streak=0;$('bBlock').classList.add('broken')}
+  render();log('withdraw_impulsive','H1,H4,H5');toast(isB()?T().t_brkB:isC()?T().t_brkC:T().t_brkA);go('s1')}
+function useFreeze(){if(S.fz<1||!canWd())return;S.fz--;S.bal-=WD;render();log('freeze_use','H5');toast(T().t_fz);go('s1')}
+function anaAdds(){S.partner+=20;render();log('partner_contribution','H3');toast(T().anaMsg)}
+function rate(i,n,b){S.survey[i]=n;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('svBtn').disabled=Object.keys(S.survey).length<18}
+function exportCSV(){const e=L.map(r=>[r.ts,r.t,r.variant,r.lang,r.event,'"'+r.hyp+'"'].join(','));
+  const sv=D.en.Q.map((q,i)=>['survey',i+1,q[1],S.survey[i]??''].join(','));
+  const csv='ts,elapsed_s,variant,lang,event,hypothesis\n'+e.join('\n')+'\n\nblock,item,construct,score_1_7\n'+sv.join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='mi_vasija_log.csv';a.click()}
+$('why').addEventListener('toggle',e=>{if(e.target.open)log('open_explanation','H4')});
+$('consent').onchange=e=>$('startBtn').disabled=!e.target.checked;
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setV(b.dataset.v));
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);log('language_'+b.dataset.l,'all')});
+setLang('en');
+</script>
+</body>
+</html>
